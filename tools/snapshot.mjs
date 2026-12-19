@@ -251,6 +251,15 @@ try {
   check(bad, 'the selector refuses an invalid npub', null);
   check(pageErrors(p).length === 0, 'no console errors', pageErrors(p));
   p.close();
+
+  // 14. ?unit=btcusd opens in BTC/USD; with USD as the currency, in BTC/ (the same pair)
+  for (const [query, unit] of [['&unit=btcusd', 'btcusd'], ['&unit=btcusd&fiat=USD', 'btc']]) {
+    p = await page(snapshot(), NOW, events, { query, ready: 'window.tasak && tasak.state.orders.size > 0' });
+    await p.evaluate('tasak.rendering');
+    const on = await p.evaluate(`[tasak.state.unit, ...[...document.querySelectorAll('[data-unit].on')].map(b => b.dataset.unit)]`);
+    check(on.length === 2 && on.every(u => u === unit), `?${query.slice(1)} opens in ${unit}`, on);
+    p.close();
+  }
 } finally {
   chrome.close();
   server.close();

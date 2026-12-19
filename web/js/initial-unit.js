@@ -1,6 +1,8 @@
-// The unit the page opens with: the URL's ?unit= if it is one of `units` (UNITS, in shared/units.js),
-// else USD/. `units` is passed in, so that node --test can load this without the site built
-export function initialUnit(requested, units) {
+// The unit the page opens with: the URL's ?unit= if it is one of the buttons' (index.html), else USD/.
+// A platform's page has no units (its prices are currency per asset), so there it doesn't apply
+const UNIT_BUTTONS = ['usd', 'btc', 'sat', 'btcusd'];
+
+export function initialUnit(requested, platform = false) {
   const unit = (requested || '').toLowerCase();
-  return Object.hasOwn(units, unit) ? unit : 'usd';
+  return !platform && UNIT_BUTTONS.includes(unit) ? unit : 'usd';
 }
